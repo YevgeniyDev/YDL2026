@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TripCouncil</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1 class="wordmark">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9.25" fill="none" stroke="url(#tcMark)" stroke-width="1.7"/><path d="M16 8 11 11 8 16 13 13Z" fill="url(#tcMark)"/><circle cx="12" cy="12" r="1.25" fill="#0e1222"/><defs><linearGradient id="tcMark" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#6ea8fe"/><stop offset="1" stop-color="#8f7bff"/></linearGradient></defs></svg></span>
+      <span class="grad">TripCouncil</span>
+    </h1>
+    <p class="tagline">Preference-aware itineraries with flights, stays, activities &amp; budgets —
+      priced in your destination currency, USD and KZT.</p>
+    <div class="accent-bar"></div>
+  </header>
+
+  <main>
+    <section id="intake" class="panel">
+      <h2>Plan a trip</h2>
+      <p class="hint">New here? Tap an example to fill everything in, then hit plan.</p>
+
+      <div id="examples" class="examples" aria-label="Quick-start examples"></div>
+
+      <form id="trip-form">
+        <div class="form-group">
+          <span class="group-label">Trip basics</span>
+          <div class="grid">
+            <label>From
+              <input name="origin" placeholder="Almaty" />
+            </label>
+            <label>To
+              <input name="destination" placeholder="Istanbul" required />
+            </label>
+            <label>Start date
+              <input type="date" name="start_date" />
+            </label>
+            <label>End date
+              <input type="date" name="end_date" />
+            </label>
+            <label>Travellers
+              <input type="number" name="travelers" min="1" value="2" />
+            </label>
+            <label>Budget tier
+              <select name="budget_tier">
+                {% for t in budget_tiers %}<option value="{{ t }}">{{ t|replace('_',' ')|title }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Budget (USD, optional)
+              <input type="number" name="budget_amount_usd" min="0" placeholder="e.g. 1500" />
+            </label>
+            <label>Pace
+              <select name="pace">
+                {% for p in paces %}<option value="{{ p }}" {% if p=='balanced' %}selected{% endif %}>{{ p|title }}</option>{% endfor %}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label">Your vibe</span>
+          <fieldset>
+            <legend>What do you enjoy? (pick any)</legend>
+            <div class="chips">
+              {% for a in activity_types %}
+              <label class="chip"><input type="checkbox" name="activity_types" value="{{ a }}" /> <span>{{ a|replace('_',' ')|title }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="form-group">
+          <span class="group-label">Preferences</span>
+          <div class="grid">
+            <label>Flight priority
+              <select name="flight_priority">
+                {% for p in flight_priorities %}<option value="{{ p }}" {% if p=='balanced' %}selected{% endif %}>{{ p|title }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Hotel priority
+              <select name="hotel_priority">
+                {% for p in hotel_priorities %}<option value="{{ p }}" {% if p=='central' %}selected{% endif %}>{{ p|replace('_',' ')|title }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Places priority
+              <select name="place_priority">
+                {% for p in place_priorities %}<option value="{{ p }}" {% if p=='balanced' %}selected{% endif %}>{{ p|replace('_',' ')|title }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Dietary
+              <input name="dietary" placeholder="vegetarian, halal…" />
+            </label>
+          </div>
+          <label style="margin-top:12px">Anything else? (free text)
+            <textarea name="notes" rows="2" placeholder="e.g. love street food, hate long walks, want a rooftop view"></textarea>
+          </label>
+        </div>
+
+        <button type="submit" id="plan-btn">✦ Plan my trip</button>
+      </form>
+      <div id="status" class="status" aria-live="polite"></div>
+    </section>
+
+    <div id="loader" class="loader" hidden aria-live="polite"></div>
+
+    <section id="results" class="results" hidden></section>
+
+    <section id="refine" class="panel" hidden>
+      <h2>Refine</h2>
+      <p class="hint">Ask for changes — the planner remembers your trip. e.g. "make it cheaper",
+        "more nature, fewer museums", "closer to the city centre".</p>
+      <form id="refine-form">
+        <input id="refine-input" placeholder="Type an adjustment…" autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

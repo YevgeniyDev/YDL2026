@@ -1,0 +1,172 @@
+[
+  {
+    "answer": "The Lion King",
+    "category": "movie",
+    "emoji": "🦁🤴🎵",
+    "keywords": [
+      "lion",
+      "king",
+      "musical"
+    ]
+  },
+  {
+    "answer": "Frozen",
+    "category": "movie",
+    "emoji": "🎵👸🧚",
+    "keywords": [
+      "songs",
+      "princess",
+      "fairy"
+    ]
+  },
+  {
+    "answer": "Finding Nemo",
+    "category": "movie",
+    "emoji": "🐟🔵💥",
+    "keywords": [
+      "fish",
+      "blue",
+      "crash"
+    ]
+  },
+  {
+    "answer": "Spider-Man",
+    "category": "movie",
+    "emoji": "🕷👨🦸",
+    "keywords": [
+      "spider",
+      "man",
+      "superhero"
+    ]
+  },
+  {
+    "answer": "Jurassic Park",
+    "category": "movie",
+    "emoji": "🏞🦕🏝",
+    "keywords": [
+      "park",
+      "dinosaurs",
+      "island"
+    ]
+  },
+  {
+    "answer": "Star Wars",
+    "category": "movie",
+    "emoji": "🌟🖎🪨",
+    "keywords": [
+      "star",
+      "write",
+      "pop"
+    ]
+  },
+  {
+    "answer": "Harry Potter",
+    "category": "movie",
+    "emoji": "📚🪄🏫",
+    "keywords": [
+      "books",
+      "wizard",
+      "school"
+    ]
+  },
+  {
+    "answer": "Titanic",
+    "category": "movie",
+    "emoji": "🚢💥🌠",
+    "keywords": [
+      "sinking",
+      "wreck",
+      "shot"
+    ]
+  },
+  {
+    "answer": "Pokemon",
+    "category": "anime",
+    "emoji": "🎮💳💱",
+    "keywords": [
+      "game",
+      "card",
+      "trading"
+    ]
+  },
+  {
+    "answer": "Naruto",
+    "category": "anime",
+    "emoji": "🥷🪪🥉",
+    "keywords": [
+      "ninja",
+      "cards",
+      "seventh"
+    ]
+  },
+  {
+    "answer": "Dragon Ball",
+    "category": "anime",
+    "emoji": "🐉🎭🥋",
+    "keywords": [
+      "dragon",
+      "arts",
+      "martial"
+    ]
+  },
+  {
+    "answer": "One Piece",
+    "category": "anime",
+    "emoji": "🕮🐾🔢",
+    "keywords": [
+      "book",
+      "prints",
+      "initial"
+    ]
+  },
+  {
+    "answer": "Demon Slayer",
+    "category": "anime",
+    "emoji": "🐉🖏👴",
+    "keywords": [
+      "demon",
+      "turned",
+      "younger"
+    ]
+  },
+  {
+    "answer": "SpongeBob SquarePants",
+    "category": "cartoon",
+    "emoji": "🏫🕮🪫",
+    "keywords": [
+      "school",
+      "book",
+      "rated"
+    ]
+  },
+  {
+    "answer": "Tom and Jerry",
+    "category": "cartoon",
+    "emoji": "🐁🐈🔢",
+    "keywords": [
+      "mouse",
+      "cat",
+      "initial"
+    ]
+  },
+  {
+    "answer": "The Simpsons",
+    "category": "cartoon",
+    "emoji": "📺💲🎶",
+    "keywords": [
+      "primetime",
+      "dollar",
+      "similar"
+    ]
+  },
+  {
+    "answer": "Avatar: The Last Airbender",
+    "category": "cartoon",
+    "emoji": "🛦🌍🎖",
+    "keywords": [
+      "air",
+      "nations",
+      "war"
+    ]
+  }
+]

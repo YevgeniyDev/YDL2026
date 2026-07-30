@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emoji Embeddings · Game</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#161b22; --panel2:#1c2230; --line:#2a3242;
+    --txt:#e6edf3; --dim:#8b95a5; --accent:#7fd1ff; --good:#3fb950; --bad:#f85149;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:radial-gradient(1200px 600px at 50% -10%,#1a2230,#0e1117);
+       color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem}
+  h1{margin:.2rem 0;font-size:1.7rem;letter-spacing:.3px}
+  .sub{color:var(--dim);margin:0 0 1.4rem;font-size:.92rem;text-align:center}
+  .tabs{display:flex;gap:.4rem;background:var(--panel);padding:.35rem;border-radius:14px;border:1px solid var(--line)}
+  .tab{border:0;background:transparent;color:var(--dim);padding:.6rem 1.1rem;border-radius:10px;
+       font-size:.95rem;cursor:pointer;transition:.15s;font-weight:600}
+  .tab.active{background:var(--panel2);color:var(--txt);box-shadow:0 1px 0 #0006}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+        padding:1.6rem;width:min(560px,94vw);margin-top:1.3rem}
+  .hidden{display:none}
+
+  /* mode 1 */
+  .row{display:flex;gap:.6rem}
+  input[type=text]{flex:1;background:#0d1117;border:1px solid var(--line);color:var(--txt);
+       padding:.8rem 1rem;border-radius:12px;font-size:1rem;outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  button.go{background:var(--accent);color:#06121c;border:0;border-radius:12px;padding:0 1.2rem;
+       font-weight:700;cursor:pointer;font-size:1rem}
+  button.go:hover{filter:brightness(1.08)}
+  .big{font-size:2.7rem;text-align:center;min-height:3.2rem;margin:1.2rem 0 .4rem;
+       line-height:1.3;word-break:break-word}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+        padding:.35rem .7rem;font-size:.9rem;color:var(--dim);cursor:pointer;user-select:none}
+  .chip b{font-size:1.15rem}
+  .chip:hover{border-color:var(--accent)}
+  .hint{color:var(--dim);font-size:.82rem;text-align:center;margin-top:.7rem}
+  .examples{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:.9rem}
+  .ex{background:transparent;border:1px dashed var(--line);color:var(--dim);border-radius:999px;
+      padding:.25rem .6rem;font-size:.8rem;cursor:pointer}
+  .ex:hover{color:var(--txt);border-color:var(--accent)}
+
+  /* mode 2 */
+  .scorebar{display:flex;justify-content:space-between;color:var(--dim);font-size:.9rem;margin-bottom:.4rem}
+  .cat{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:1px;
+       color:var(--accent);background:#0d1117;border:1px solid var(--line);border-radius:999px;
+       padding:.15rem .6rem;margin:0 auto}
+  .rebus{font-size:3.6rem;text-align:center;margin:1rem 0 .6rem;min-height:3.8rem}
+  .kw{text-align:center;color:var(--dim);font-size:.84rem;margin-bottom:1rem;min-height:1.1rem}
+  .kw b{color:var(--accent);font-weight:600}
+  #progress{color:var(--dim);font-size:.9rem}
+  #result{text-align:center}
+  #resultText{font-size:1.1rem;margin:.3rem 0 1.3rem;line-height:1.5}
+  #resultText b{color:var(--accent)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .opt{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;
+       padding:.8rem;font-size:.95rem;cursor:pointer;transition:.12s;text-align:center}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{background:#10331c;border-color:var(--good);color:#aef0bf}
+  .opt.wrong{background:#3a1414;border-color:var(--bad);color:#ffb3ad}
+  .opt:disabled{cursor:default}
+  .next{margin-top:1rem;width:100%;background:var(--accent);color:#06121c;border:0;border-radius:12px;
+        padding:.8rem;font-weight:700;cursor:pointer;font-size:1rem}
+  .footer{color:var(--dim);font-size:.78rem;margin-top:1.6rem;text-align:center;max-width:560px}
+</style>
+</head>
+<body>
+  <h1>Emoji Embeddings</h1>
+  <p class="sub">Words become vectors; the nearest emoji wins. Two ways to play.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="translate">📝 Text → Emoji</button>
+    <button class="tab" data-mode="game">🎬 Guess the Title</button>
+  </div>
+
+  <!-- MODE 1 -->
+  <section id="translate" class="card">
+    <div class="row">
+      <input id="text" type="text" placeholder="type something… e.g. happy birthday party" autocomplete="off">
+      <button class="go" id="translateBtn">Go</button>
+    </div>
+    <div class="big" id="out">🙂</div>
+    <div class="chips" id="chips"></div>
+    <div class="examples" id="examples"></div>
+    <p class="hint">Each word maps to its closest emoji in GloVe space. Click a chip to cycle alternatives.</p>
+  </section>
+
+  <!-- MODE 2 -->
+  <section id="game" class="card hidden">
+    <div class="scorebar">
+      <span>Score: <b id="score">0</b> / <b id="total">0</b></span>
+      <span id="progress"></span>
+      <span>🔥 Streak: <b id="streak">0</b></span>
+    </div>
+    <div id="play">
+      <div style="text-align:center"><span class="cat" id="cat">movie</span></div>
+      <div class="rebus" id="rebus">…</div>
+      <div class="kw hidden" id="kw"></div>
+      <div class="opts" id="opts"></div>
+      <button class="next hidden" id="next">Next →</button>
+    </div>
+    <div id="result" class="hidden">
+      <div class="rebus" id="resultEmoji">🏆</div>
+      <div id="resultText"></div>
+      <button class="next" id="again">Play again ↺</button>
+    </div>
+  </section>
+
+  <p class="footer">Both modes are powered by embeddings. Mode 1 maps each word to its nearest emoji live.
+     Mode 2's rebuses are <b>generated</b> (<code>build_movie_rebus.py</code>): TF-IDF over each title's
+     Wikipedia plot → distinctive words → nearest emoji. Sometimes it nails it, sometimes it's cryptic —
+     that's what TF-IDF + embeddings actually pull from plot text. Answer to see the words it read.</p>
+
+<script>
+// ---------- tab switching ----------
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(t => t.onclick = () => {
+  tabs.forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  const mode = t.dataset.mode;
+  document.getElementById('translate').classList.toggle('hidden', mode !== 'translate');
+  document.getElementById('game').classList.toggle('hidden', mode !== 'game');
+  if (mode === 'game' && !gameStarted) startGame();
+});
+
+// ---------- MODE 1 ----------
+const out = document.getElementById('out'), chips = document.getElementById('chips');
+const textIn = document.getElementById('text');
+
+async function doTranslate(){
+  const text = textIn.value.trim();
+  if (!text){ return; }
+  out.textContent = '…';
+  chips.innerHTML = '';
+  const r = await fetch('/api/translate?text=' + encodeURIComponent(text));
+  const data = await r.json();
+  if (!data.pairs.length){
+    out.textContent = '🤔';
+    chips.innerHTML = '<span class="hint">No known words to translate — try simpler/common words.</span>';
+    return;
+  }
+  out.textContent = data.emojis;
+  data.pairs.forEach(p => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    let i = 0;
+    const render = () => c.innerHTML = `${p.word} → <b>${p.alts[i % p.alts.length]}</b>`;
+    render();
+    c.onclick = () => { i++; render(); rebuildBig(); };   // cycle alternative emoji
+    c._pair = p; c._idx = () => i;
+    chips.appendChild(c);
+  });
+  function rebuildBig(){
+    out.textContent = [...chips.children]
+      .map(c => c._pair.alts[c._idx() % c._pair.alts.length]).join('');
+  }
+}
+document.getElementById('translateBtn').onclick = doTranslate;
+textIn.addEventListener('keydown', e => { if (e.key === 'Enter') doTranslate(); });
+
+const EXAMPLES = ['happy birthday party','i love pizza and coffee','scary ghost in the dark house',
+                  'rocket to the moon','rainy day sad music','king of the jungle'];
+const exBox = document.getElementById('examples');
+EXAMPLES.forEach(s => {
+  const b = document.createElement('button');
+  b.className = 'ex'; b.textContent = s;
+  b.onclick = () => { textIn.value = s; doTranslate(); };
+  exBox.appendChild(b);
+});
+
+// ---------- MODE 2 ----------
+let MOVIES = [], deck = [], current = null, gameStarted = false;
+let score = 0, total = 0, streak = 0;
+
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+async function startGame(){
+  gameStarted = true;
+  const r = await fetch('/api/movies');
+  MOVIES = await r.json();
+  beginRun();
+}
+
+function beginRun(){
+  deck = shuffle([...MOVIES]);                     // each title appears exactly once
+  score = 0; total = 0; streak = 0;
+  document.getElementById('score').textContent = 0;
+  document.getElementById('total').textContent = 0;
+  document.getElementById('streak').textContent = 0;
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('play').classList.remove('hidden');
+  nextRound();
+}
+
+function nextRound(){
+  if (!deck.length){ endGame(); return; }          // no reshuffle: game ends when deck is empty
+  current = deck.pop();
+  document.getElementById('progress').textContent = 'Q ' + (total + 1) + ' / ' + MOVIES.length;
+  document.getElementById('cat').textContent = current.category;
+  document.getElementById('rebus').textContent = current.emoji;
+  document.getElementById('kw').classList.add('hidden');
+  document.getElementById('next').classList.add('hidden');
+
+  // 4 options: the answer + 3 distractors (prefer same category)
+  const pool = MOVIES.filter(m => m.answer !== current.answer);
+  const sameCat = shuffle(pool.filter(m => m.category === current.category));
+  const others  = shuffle(pool.filter(m => m.category !== current.category));
+  const distract = (sameCat.concat(others)).slice(0,3).map(m => m.answer);
+  const options = shuffle([current.answer, ...distract]);
+
+  const box = document.getElementById('opts');
+  box.innerHTML = '';
+  options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = opt;
+    b.onclick = () => choose(b, opt);
+    box.appendChild(b);
+  });
+}
+
+function choose(btn, opt){
+  const buttons = document.querySelectorAll('.opt');
+  buttons.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === current.answer) b.classList.add('correct');
+  });
+  total++;
+  if (opt === current.answer){ score++; streak++; }
+  else { streak = 0; btn.classList.add('wrong'); }
+  document.getElementById('score').textContent = score;
+  document.getElementById('total').textContent = total;
+  document.getElementById('streak').textContent = streak;
+  // reveal what the embeddings actually extracted from the plot
+  const kw = document.getElementById('kw');
+  if (current.keywords && current.keywords.length){
+    kw.innerHTML = '🧠 the model read: ' + current.keywords.map(w => '<b>'+w+'</b>').join(', ');
+    kw.classList.remove('hidden');
+  }
+  const next = document.getElementById('next');
+  next.textContent = deck.length ? 'Next →' : 'See results →';
+  next.classList.remove('hidden');
+}
+
+function endGame(){
+  document.getElementById('play').classList.add('hidden');
+  document.getElementById('progress').textContent = 'done';
+  const pct = Math.round(100 * score / Math.max(total, 1));
+  const tier = pct === 100 ? ['🏆','Perfect run!'] :
+               pct >= 70  ? ['🎉','Great job!']   :
+               pct >= 40  ? ['🎬','Not bad!']     : ['🍿','Keep practicing!'];
+  document.getElementById('resultEmoji').textContent = tier[0];
+  document.getElementById('resultText').innerHTML =
+    `You scored <b>${score} / ${total}</b> (${pct}%)<br>${tier[1]}`;
+  document.getElementById('result').classList.remove('hidden');
+}
+
+document.getElementById('next').onclick = nextRound;
+document.getElementById('again').onclick = beginRun;
+</script>
+</body>
+</html>
